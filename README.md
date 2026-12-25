@@ -10,6 +10,14 @@ An online store built with Django and PostgreSQL. It has a shop, a cart, checkou
 
 [Download the video](docs/nexus-demo.mp4) (68 seconds, with voice and captions)
 
+## Project documents
+
+These were made for the first version, in September 2025.
+
+- [Presentation slides](https://docs.google.com/presentation/d/1z4o_UOKDW_0jvJ6VSJtcUD_MOooUVFktt2YEX7ZhhqU/edit?usp=sharing)
+- [Database diagram (ERD)](https://drive.google.com/file/d/1Ia26xv9PQZlnbwLdQ-9RcaB1qN6G5w8g/view?usp=sharing)
+- [First demo video](https://mega.nz/file/p64XRJhT#7ZV-G7edxcpZYuJ1OVy4Nr3ilqS4UqqEOHHUrC_fEuM), which shows the old design
+
 ## Features
 
 **Customers**
@@ -157,12 +165,28 @@ The 56 tests cover permissions, stock limits, checkout, the login limit, passwor
 
 The product pictures are drawings made for this project.
 
+## Challenges and what I learned
+
+- **Database design:** I drew an ERD in Draw.io first, to plan the relationships between users, carts, products and orders.
+- **Login security:** I added JWT authentication with Django REST Framework.
+- **Large lists:** I added filters and pagination to the API endpoints.
+- **API documentation:** I used Swagger, so frontend developers can see and try every endpoint.
+
+I became more confident in designing backend systems, and I learned how much teamwork and documentation matter in real projects.
+
+I worked with ProDev backend and frontend learners on Discord to match the API with what the frontend needed.
+
 ## Known limits
 
 - There is no online payment. Checkout creates a pending order.
 - Cancelling an order does not return its items to the stock.
 - The login limit is counted in each server process. Several servers need a shared cache, such as Redis.
 - Product photos are saved on the server's disk. A host that clears its disk needs file storage.
+
+## Future improvements
+
+- Background tasks with Celery and RabbitMQ, such as order processing
+- Redis caching
 
 ## Author
 
