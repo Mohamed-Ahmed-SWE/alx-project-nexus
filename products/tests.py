@@ -81,7 +81,7 @@ class SeedTests(TestCase):
         response = self.client.get(Product.objects.first().image.url)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "image/webp")
-        response.close()
+        self.assertTrue(b"".join(response.streaming_content))
 
     def test_seed_fills_an_empty_database_once(self):
         call_command("seed_demo", stdout=StringIO())
