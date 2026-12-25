@@ -1,212 +1,173 @@
-alx-project-nexus - E-Commerce Backend
+# Nexus Store
 
-Overview of the ProDev Backend Engineering Program
+An online store built with Django and PostgreSQL. It has a shop, a cart, checkout, a staff dashboard and a REST API. Built as the capstone project for the ALX ProDev Backend Engineering program.
 
-The ProDev Backend Engineering program is a comprehensive learning journey designed to equip participants with advanced backend development skills. Through a series of milestones, including the comprehensive Airbnb Project, learners master Python, Django, database design, API development, and deployment strategies. Project Nexus serves as the capstone, allowing me to apply these skills to a real-world e-commerce backend system, showcasing technical expertise and readiness for professional opportunities.
+![Shop page](docs/screenshots/shop.png)
 
-Key Technologies Covered
+## Demo video
 
+<!-- PUT THE VIDEO LINK HERE -->
 
+[Download the video](docs/nexus-demo.mp4) (68 seconds, with voice and captions)
 
-Python: Core programming language for backend logic.
+## Features
+
+**Customers**
+- Sign up, log in and edit their profile
+- Browse products with search, category, price and sorting filters
+- Manage a cart, limited to the stock that is really available
+- Check out: the order is created and the stock is reduced in one step
+- See their own orders and their status
+- Reset a forgotten password by email
+- Switch between light and dark mode
+
+**Staff**
+- Manage products, categories, orders and users
+- See sales charts and recent orders
+- Change the status of an order
+- Export orders to CSV
+
+**API**
+- JWT login and token refresh
+- Filtering, search, ordering and pagination
+- Swagger and ReDoc documentation
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Backend | Python 3.12, Django 5.2, Django REST Framework |
+| Authentication | Simple JWT for the API, Django sessions for the website |
+| Database | SQLite by default, PostgreSQL through `DATABASE_URL` |
+| API documentation | drf-yasg (Swagger and ReDoc) |
+| Frontend | Django templates, Bootstrap 5, Chart.js |
+| Running it | Docker Compose, Gunicorn, WhiteNoise |
+| Checks | GitHub Actions runs all tests on PostgreSQL |
+
+## How it works
 
-Django: High-level framework for building scalable web applications.
+```mermaid
+flowchart LR
+    B[Browser] --> D[dashboard: web pages]
+    A[API client] --> R[REST API with JWT]
+    D --> S[Shared rules: cart, stock, checkout]
+    R --> S
+    S --> P[(PostgreSQL)]
+```
 
-REST APIs: Implemented using Django REST Framework for CRUD operations.
+The website and the API use the same functions for the cart and checkout, so both follow the same rules.
 
-GraphQL: Explored for flexible data fetching (optional implementation).
+| App | What it does |
+|---|---|
+| `users` | Accounts and the login limit |
+| `products` | Products, categories and sample data |
+| `carts` | Cart rules (`carts/services.py`) |
+| `orders` | Orders, checkout (`orders/services.py`) and sales reports |
+| `dashboard` | All the web pages |
 
-PostgreSQL: Relational database for efficient data management.
+## Run it
 
-JWT: Secure user authentication and authorization.
+### With Docker
 
-Swagger/OpenAPI: API documentation and testing.
+You need only Docker.
 
-Docker: Containerization for deployment (planned).
+```bash
+git clone https://github.com/Mohamed-Ahmed-SWE/alx-project-nexus.git
+cd alx-project-nexus
+docker compose up --build -d
+docker compose exec web python manage.py seed_demo
+```
 
-Celery \& RabbitMQ: Background task management (planned).
+Open http://localhost:8010. The last command adds sample products, users and orders, and prints the password for `demo_admin` and `demo_customer`.
 
-GitHub Actions: CI/CD pipelines for automated testing and deployment.
+### Without Docker
 
+You need Python 3.12. This way uses SQLite.
 
+```bash
+python -m venv venv
+```
 
-Important Backend Development Concepts
+Activate it with `venv\Scripts\activate` on Windows, or `source venv/bin/activate` on Linux and macOS. Copy `.env.example` to `.env`, then run:
 
+```bash
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
 
+Open http://127.0.0.1:8000. To start with an empty store, use `createsuperuser` in place of `seed_demo`.
 
-Database Design: Normalized schemas with foreign key relationships for scalability.
+### Settings
 
-Asynchronous Programming: Planned integration with Celery for background tasks.
+| Name | Meaning |
+|---|---|
+| `SECRET_KEY` | Required when `DEBUG` is not `True` |
+| `DEBUG` | `True` only on your own computer |
+| `DATABASE_URL` | Leave it empty for SQLite |
+| `ALLOWED_HOSTS` | Host names, separated by commas |
+| `CSRF_TRUSTED_ORIGINS` | Full site addresses, such as `https://shop.example.com` |
+| `HTTPS_ONLY` | On by default when `DEBUG` is off |
+| `SHIPPING_COST` | Shipping price for each order, 5.00 by default |
+| `EMAIL_HOST` | Mail server for password resets. Without it, emails are printed in the terminal |
 
-Caching Strategies: Intended use of Redis for performance optimization.
+## Main API endpoints
 
-Security: Implementation of JWT and role-based access control.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/users/signup/` | Create an account |
+| POST | `/api/auth/login/` | Get JWT tokens |
+| POST | `/api/auth/refresh/` | Refresh the access token |
+| GET | `/api/products/products/` | List products |
+| GET | `/api/products/categories/` | List categories |
+| GET | `/api/carts/cart/` | View your cart |
+| POST | `/api/carts/cart/add/` | Add a product |
+| POST | `/api/orders/checkout/` | Turn the cart into an order |
+| GET | `/api/orders/orders/` | List your orders |
 
+Full documentation is at `/api/docs/` while the server is running.
 
+## Tests
 
-Challenges Faced and Solutions Implemented
+```bash
+python manage.py test
+```
 
+The 56 tests cover permissions, stock limits, checkout, the login limit, password reset, sample data and the number of database queries.
 
+## Security
 
-Challenge: Designing an efficient database schema for e-commerce operations.
+- Customers can open only their own orders. Only staff can change an order.
+- Prices always come from the database, never from the request.
+- Checkout locks the cart and the products, so a double click cannot create two orders and the last item is not sold twice.
+- Five wrong passwords block that username from that address for five minutes, on the website, the API and the admin site.
+- Staff cannot change or delete a superuser.
+- A product in a past order cannot be deleted, so the order history stays correct.
 
-Solution: Created an ERD using Draw.io to visualize and optimize relationships (e.g., User to Cart, Product to OrderItem).
+## Screenshots
 
+| Cart | Staff dashboard |
+|---|---|
+| ![Cart](docs/screenshots/cart.png) | ![Dashboard](docs/screenshots/dashboard.png) |
 
+| Shop in dark mode | Orders |
+|---|---|
+| ![Shop in dark mode](docs/screenshots/shop-dark.png) | ![Orders](docs/screenshots/orders.png) |
 
+The product pictures are drawings made for this project.
 
+## Known limits
 
-Challenge: Ensuring secure user authentication.
+- There is no online payment. Checkout creates a pending order.
+- Cancelling an order does not return its items to the stock.
+- The login limit is counted in each server process. Several servers need a shared cache, such as Redis.
+- Product photos are saved on the server's disk. A host that clears its disk needs file storage.
 
-Solution: Integrated JWT authentication with Django REST Framework.
+## Author
 
+Mohamed Ahmed, Computer Science student. [GitHub](https://github.com/Mohamed-Ahmed-SWE)
 
+## License
 
-
-
-Challenge: Managing large datasets with filtering and pagination.
-
-Solution: Implemented Django filters and pagination in API endpoints.
-
-
-
-
-
-Challenge: Documenting APIs for frontend integration.
-
-Solution: Utilized Swagger to generate comprehensive API documentation.
-
-
-
-
-
-
-
-Best Practices and Personal Takeaways
-
-
-
-Best Practices:
-
-Followed Django conventions for app structure and ORM usage.
-
-Used environment variables for sensitive data (e.g., database credentials).
-
-Maintained clean, modular code with descriptive Git commit messages (e.g., feat: implement JWT authentication).
-
-Implemented security measures like CSRF protection and input validation.
-
-
-
-
-
-Personal Takeaways:
-
-Gained confidence in designing scalable backend systems.
-
-Learned the importance of collaboration and documentation in real-world projects.
-
-Improved problem-solving skills through iterative development and testing.
-
-
-
-
-
-
-
-Project Details
-
-
-
-Repository: https://github.com/MohamedAhmed-SUT/alx-project-nexus
-
-Hosted project : https://alx-project-nexus-production-53e7.up.railway.app/
-
-Hosted API: https://alx-project-nexus-production-53e7.up.railway.app/api/docs/
-
-Admin Panel: https://alx-project-nexus-production-53e7.up.railway.app/admin/
-
-ERD Diagram: https://drive.google.com/file/d/1Ia26xv9PQZlnbwLdQ-9RcaB1qN6G5w8g/view?usp=sharing
-
-Presentation Slides: https://docs.google.com/presentation/d/1z4o_UOKDW_0jvJ6VSJtcUD_MOooUVFktt2YEX7ZhhqU/edit?usp=sharing
-
-Demo Video: https://mega.nz/file/p64XRJhT#7ZV-G7edxcpZYuJ1OVy4Nr3ilqS4UqqEOHHUrC_fEuM
-
-
-
-Collaboration
-
-
-
-Collaborated with ProDev Backend and Frontend learners via the #ProDevProjectNexus Discord channel to align API endpoints with frontend requirements.
-
-Exchanged ideas and organized coding sessions to maximize potential.
-
-
-
-Setup Instructions
-
-
-
-Clone the repository: git clone https://github.com/MohamedAhmed-SUT/alx-project-nexus.git
-
-Create a .env file with the following variables:
-
-SECRET\_KEY=your\_secret\_key
-
-DEBUG=True
-
-DATABASE\_NAME=your\_db\_name
-
-DATABASE\_USER=your\_db\_user
-
-DATABASE\_PASSWORD=your\_db\_password
-
-DATABASE\_HOST=localhost
-
-DATABASE\_PORT=5432
-
-
-
-
-
-Install dependencies: pip install -r requirements.txt
-
-Apply migrations: python manage.py migrate
-
-Run the development server: python manage.py runserver
-
-
-
-API Usage
-
-
-
-Access Swagger documentation at /api/docs/ after running the server.
-
-Example endpoints:
-
-GET /api/products/ - List all products with filtering and pagination.
-
-POST /api/auth/login/ - Authenticate and receive JWT token.
-
-POST /api/carts/ - Add items to the user's cart.
-
-
-
-
-
-
-
-Future Enhancements
-
-
-
-Integrate Docker for containerized deployment.
-
-Add Celery and RabbitMQ for background tasks (e.g., order processing).
-
-Implement Redis caching for improved performance.
-
-
-
+[MIT](LICENSE)
