@@ -1,0 +1,33 @@
+# Runs the store with PostgreSQL on this computer only. These values are not for a real server.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: local-only
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop"]
+      interval: 3s
+      retries: 20
+
+  web:
+    build: .
+    environment:
+      SECRET_KEY: local-only-key-that-is-long-enough-for-tokens
+      DEBUG: "False"
+      HTTPS_ONLY: "False"
+      DATABASE_URL: postgres://shop:local-only@db:5432/shop
+    volumes:
+      - media:/app/media
+    ports:
+      - "127.0.0.1:8010:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  media:
