@@ -1,65 +1,35 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
 from django.contrib.auth.models import User
-from products.models import Product
-from orders.models import Order
+
+
+class LoginForm(AuthenticationForm):
+    error_messages = {
+        "invalid_login": "Wrong username or password. After 5 wrong tries, login is blocked for 5 minutes.",
+        "inactive": "This account is inactive.",
+    }
+
 
 class CustomUserCreationForm(UserCreationForm):
-    first_name = forms.CharField(max_length=30, required=True)
-    last_name = forms.CharField(max_length=30, required=True)
-    email = forms.EmailField(required=True)
+    first_name = forms.CharField(max_length=30)
+    last_name = forms.CharField(max_length=30)
+    email = forms.EmailField()
+
     class Meta:
         model = User
-        fields = ("username", "first_name", "last_name", "email", "password1", "password2")
+        fields = ("first_name", "last_name", "username", "email", "password1", "password2")
+
 
 class UserUpdateForm(forms.ModelForm):
+    email = forms.EmailField()
+
     class Meta:
         model = User
-        fields = ['username', 'email', 'first_name', 'last_name']
-        widgets = {
-            'username': forms.TextInput(attrs={'required': True}),
-            'email': forms.EmailInput(attrs={'required': True}),
-            'first_name': forms.TextInput(),
-            'last_name': forms.TextInput(),
-        }
+        fields = ["username", "email", "first_name", "last_name"]
+
 
 class CustomPasswordChangeForm(PasswordChangeForm):
-    old_password = forms.CharField(
-        label="Current Password",
-        widget=forms.PasswordInput(attrs={'class': 'form-control rounded-pill shadow-sm', 'required': True})
-    )
-    new_password1 = forms.CharField(
-        label="New Password",
-        widget=forms.PasswordInput(attrs={'class': 'form-control rounded-pill shadow-sm', 'required': True})
-    )
-    new_password2 = forms.CharField(
-        label="Confirm New Password",
-        widget=forms.PasswordInput(attrs={'class': 'form-control rounded-pill shadow-sm', 'required': True})
-    )
-    class Meta:
-        model = User
-        fields = ['old_password', 'new_password1', 'new_password2']
-
-class ProductForm(forms.ModelForm):
-    class Meta:
-        model = Product
-        fields = [
-            "name", "description", "price", "stock",
-            "category", "brand", "weight", "is_active", "image"
-        ]
-        widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control"}),
-            "description": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
-            "price": forms.NumberInput(attrs={"min": "0", "step": "0.01", "class": "form-control"}),
-            "stock": forms.NumberInput(attrs={"min": "0", "class": "form-control"}),
-            "category": forms.Select(attrs={"class": "form-select"}),
-            "brand": forms.TextInput(attrs={"class": "form-control"}),
-            "weight": forms.NumberInput(attrs={"min": "0", "step": "0.01", "class": "form-control"}),
-            "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
-            "image": forms.ClearableFileInput(attrs={"class": "form-control", "accept": "image/*"}),
-        }
-
-class OrderForm(forms.ModelForm):
-    class Meta:
-        model = Order
-        fields = ["status"]
+    # The page has two forms, so these fields must not take the focus.
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].widget.attrs.pop("autofocus", None)

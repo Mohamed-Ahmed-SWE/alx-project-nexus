@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Order #{{ order.id }} | Nexus Store{% endblock %}
+{% block content %}
+<p><a href="{% url 'orders_list' %}">Back to orders</a></p>
+<div class="page-head">
+    <h1>Order #{{ order.id }}</h1>
+    <span class="status {{ order.status|lower }}">{{ order.status }}</span>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel p-0 table-responsive">
+            <table class="table">
+                <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th></tr></thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr><td>{{ item.product.name }}</td><td>${{ item.price }}</td><td>{{ item.quantity }}</td><td>${{ item.total_price }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel">
+            <h2>Summary</h2>
+            <dl class="summary">
+                <dt>Customer</dt><dd>{{ order.user.username }}</dd>
+                <dt>Date</dt><dd>{{ order.created_at|date:"M j, Y H:i" }}</dd>
+                <dt>Items</dt><dd>${{ order.items_price }}</dd>
+                <dt>Shipping</dt><dd>${{ order.shipping }}</dd>
+                <dt class="total">Total</dt><dd class="total">${{ order.total_price }}</dd>
+            </dl>
+        </section>
+        {% if form %}
+        <section class="panel mt-4">
+            <h2>Change status</h2>
+            <form method="post" action="{% url 'order_update' order.id %}">
+                {% csrf_token %}
+                {% include "dashboard/_field.html" with field=form.status %}
+                <button class="btn btn-primary">Save</button>
+                <a class="btn btn-link danger" href="{% url 'order_delete' order.id %}">Delete order</a>
+            </form>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

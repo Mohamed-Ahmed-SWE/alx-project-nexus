@@ -1,0 +1,1 @@
+{% load shop_tags %}{% if product.image %}<img src="{{ product.image.url }}" alt="" loading="lazy">{% else %}<i class="fas {{ product.category|category_icon }}" aria-hidden="true"></i>{% endif %}

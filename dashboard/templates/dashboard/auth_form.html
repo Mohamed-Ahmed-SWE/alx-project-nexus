@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }} | Nexus Store{% endblock %}
+{% block content %}
+<section class="panel narrow">
+    {% if validlink is False %}
+    <h1>This link does not work</h1>
+    <p>It was used before or it is too old. <a href="{% url 'password_reset' %}">Ask for a new one</a>.</p>
+    {% else %}
+    <h1>{{ title }}</h1>
+    {% if text %}<p>{{ text }}</p>{% endif %}
+    {% if form %}
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}{% include "dashboard/_field.html" %}{% endfor %}
+        <button class="btn btn-primary w-100">{{ button }}</button>
+    </form>
+    {% else %}
+    <a class="btn btn-primary" href="{% url 'login' %}">Back to log in</a>
+    {% endif %}
+    {% endif %}
+</section>
+{% endblock %}
