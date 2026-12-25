@@ -16,7 +16,6 @@ These were made for the first version, in September 2025.
 
 - [Presentation slides](https://docs.google.com/presentation/d/1z4o_UOKDW_0jvJ6VSJtcUD_MOooUVFktt2YEX7ZhhqU/edit?usp=sharing)
 - [Database diagram (ERD)](https://drive.google.com/file/d/1Ia26xv9PQZlnbwLdQ-9RcaB1qN6G5w8g/view?usp=sharing)
-- [First demo video](https://mega.nz/file/p64XRJhT#7ZV-G7edxcpZYuJ1OVy4Nr3ilqS4UqqEOHHUrC_fEuM), which shows the old design
 
 ## Features
 
