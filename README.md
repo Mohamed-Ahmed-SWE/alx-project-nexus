@@ -6,7 +6,9 @@ An online store built with Django and PostgreSQL. It has a shop, a cart, checkou
 
 ## Demo video
 
-<!-- PUT THE VIDEO LINK HERE -->
+
+
+https://github.com/user-attachments/assets/955e73dd-765f-4f51-9db4-54c43b58bbd7
 
 [Download the video](docs/nexus-demo.mp4) (68 seconds, with voice and captions)
 
